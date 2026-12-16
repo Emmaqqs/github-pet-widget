@@ -1,39 +1,52 @@
-# 🐾 GitHub Pet Widget
+# GitHub Pet Widget
 
-Mascota de escritorio flotante para Windows (Always-on-Top, transparente y borderless) que monitorea tus Pull Requests en tiempo real sin consumir tokens de IA.
+Una mascota de escritorio para Windows que reúne los pull requests que requieren tu atención. Permanece visible mientras trabajas y consulta GitHub cada tres minutos.
 
----
+**JavaScript · Electron · Octokit**
 
-## 🎯 Estados de la Mascota
+## ¿Cuándo vuelvo a revisar un pull request?
 
-| Estado | Color | Condición |
-|---|---|---|
-| **Todo al día** | 🟢 Verde | Sin pendientes de revisión ni actividad pendiente. |
-| **Revisión Requerida (Caso A)** | 🟠 Naranja | Te asignaron como reviewer en un PR abierto y no has hecho review. |
-| **Re-revisión (Caso B)** | 🔵 Azul | Ya habías revisado un PR, pero el autor subió nuevos commits o cambios. |
-| **Acción en tus PRs (Caso C)** | 🔴 Rojo | Dejaron aprobaciones (`APPROVED`) o solicitaron cambios (`CHANGES_REQUESTED`) en tus propios PRs. |
-| **Desconectado** | ⚪ Gris | Esperando configuración del token. |
+Imagina que revisaste una propuesta por la mañana y su autor subió cambios después. El widget compara la revisión con el commit actual y las fechas de actividad para señalar que hay algo nuevo. También distingue las solicitudes de primera revisión, los comentarios en tus propios cambios y los PR de compañeros que elegiste seguir.
 
----
+| Pregunta | Dónde mirar |
+| --- | --- |
+| ¿Qué PR aparecen y cómo se clasifican? | [Servicio de GitHub](src/github_service.js) |
+| ¿Cuándo se actualiza el widget? | [Proceso principal](src/main.js) |
+| ¿Cómo se presenta cada alerta? | [Interfaz](src/renderer.js) |
 
-## 🚀 Inicio Rápido
+## Probar la lógica sin conectar una cuenta
 
-1. Ejecuta el script de arranque:
-   ```powershell
-   cd D:\OpenClaw\workspace\github-pet-widget
-   .\run.ps1
-   ```
-2. La mascota aparecerá en la esquina inferior derecha de tu pantalla.
-3. Haz clic en el enlace **"🔑 Generar token en GitHub"** dentro de la burbuja (o ve a `github.com/settings/tokens/new` con permisos `repo` y `read:user`).
-4. Pega tu token en el campo de texto y pulsa **"Guardar y Conectar"**.
-5. ¡Listo! Tu token queda guardado de forma segura en tu perfil local y la mascota comenzará a monitorear tus PRs automáticamente cada 3 minutos.
+Con Git y Node.js instalados, ejecuta estos comandos en PowerShell. La prueba de seguimiento usa respuestas simuladas de GitHub.
 
----
-
-## 🧪 Pruebas Automatizadas
-
-Puedes correr la suite completa de QA en cualquier momento con:
 ```powershell
-cd D:\OpenClaw\workspace\github-pet-widget
-node tests/qa_test_suite.js
+git clone https://github.com/Emmaqqs/github-pet-widget.git
+cd github-pet-widget
+node tests/qa_test_watched_teammates.js
 ```
+
+La prueba comprueba que el widget encuentre y agrupe los PR de compañeros en distintos repositorios.
+
+## Abrir la aplicación
+
+Desde la raíz del proyecto, instala las dependencias y abre Electron.
+
+```powershell
+npm ci
+npm start
+```
+
+La interfaz permite conectar una cuenta de GitHub. Para explorar la lógica puedes quedarte en las pruebas anteriores.
+
+> **Privacidad.** La versión actual guarda el token y un historial de hasta cinco tokens en texto plano en `config.json`, dentro de la carpeta de datos de la aplicación. Evita conectar cuentas sensibles o compartir ese archivo.
+
+> **Automatización opcional.** Mantén Auto-Pilot desactivado si solo quieres recibir avisos. Puede ejecutar pruebas, crear commits y enviar cambios a ramas remotas.
+
+---
+
+## English
+
+GitHub Pet Widget is a Windows desktop companion that checks GitHub every three minutes. It highlights incoming review requests, changes since your last review, feedback on your own pull requests and work from teammates you follow.
+
+Run the Node.js test above to explore the classification logic with simulated GitHub responses. It works without a GitHub account. To launch the interface, run `npm ci` followed by `npm start` from the repository root.
+
+The current version stores up to five tokens in plain text in the application's local `config.json`. Avoid using sensitive accounts or sharing that file. Leave Auto-Pilot off for monitoring only. It can run tests, create commits and push changes to remote branches.
