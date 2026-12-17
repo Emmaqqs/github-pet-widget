@@ -1,52 +1,48 @@
 # GitHub Pet Widget
 
-Una mascota de escritorio para Windows que reúne los pull requests que requieren tu atención. Permanece visible mientras trabajas y consulta GitHub cada tres minutos.
+**Ya revisé este pull request por la mañana. ¿Tengo que volver a abrirlo?**
 
-**JavaScript · Electron · Octokit**
+Esta mascota vive en el escritorio de Windows y revisa GitHub cada tres minutos. Si llega una solicitud de revisión, alguien comenta en un cambio tuyo o hay actividad después de tu última revisión, el widget te avisa sin que tengas que recorrer cada repositorio.
 
-## ¿Cuándo vuelvo a revisar un pull request?
+## Qué cuenta como novedad
 
-Imagina que revisaste una propuesta por la mañana y su autor subió cambios después. El widget compara la revisión con el commit actual y las fechas de actividad para señalar que hay algo nuevo. También distingue las solicitudes de primera revisión, los comentarios en tus propios cambios y los PR de compañeros que elegiste seguir.
+Imagina que revisaste el commit `a1` y el autor acaba de subir `b2`. El [servicio de GitHub](src/github_service.js) puede comparar el identificador asociado a tu revisión con el de la rama actual. También compara cuándo participaste por última vez con la actividad posterior del hilo. Por eso puede aparecer una alerta aunque el código siga igual.
 
-| Pregunta | Dónde mirar |
+| Situación | Qué consulta el widget |
 | --- | --- |
-| ¿Qué PR aparecen y cómo se clasifican? | [Servicio de GitHub](src/github_service.js) |
-| ¿Cuándo se actualiza el widget? | [Proceso principal](src/main.js) |
-| ¿Cómo se presenta cada alerta? | [Interfaz](src/renderer.js) |
+| Te piden una primera revisión | Solicitudes pendientes y tu participación previa |
+| Ya revisaste el PR | Commit revisado, commit actual y actividad posterior |
+| El PR es tuyo | Intervenciones de otras personas después de la tuya |
+| Sigues a alguien del equipo | Autor y repositorio que elegiste seguir |
 
-## Probar la lógica sin conectar una cuenta
+La separación entre [Octokit y la clasificación](src/github_service.js), [el proceso principal de Electron](src/main.js) y [la interfaz](src/renderer.js) permite probar las reglas sin abrir una ventana ni conectar una cuenta.
 
-Con Git y Node.js instalados, ejecuta estos comandos en PowerShell. La prueba de seguimiento usa respuestas simuladas de GitHub.
+## Probarlo sin iniciar sesión
 
-```powershell
-git clone https://github.com/Emmaqqs/github-pet-widget.git
-cd github-pet-widget
+Desde la carpeta del proyecto, con Node.js instalado, ejecuta esta prueba.
+
+```sh
 node tests/qa_test_watched_teammates.js
 ```
 
-La prueba comprueba que el widget encuentre y agrupe los PR de compañeros en distintos repositorios.
+La [prueba](tests/qa_test_watched_teammates.js) usa respuestas simuladas de GitHub y comprueba cómo se agrupan los PR de compañeros en distintos repositorios.
 
-## Abrir la aplicación
+## Abrir la mascota en Windows
 
-Desde la raíz del proyecto, instala las dependencias y abre Electron.
-
-```powershell
+```sh
 npm ci
 npm start
 ```
 
-La interfaz permite conectar una cuenta de GitHub. Para explorar la lógica puedes quedarte en las pruebas anteriores.
+**Antes de conectar tu cuenta**, ten en cuenta que esta versión guarda el token y un historial de hasta cinco tokens en texto plano en `config.json`, dentro de la carpeta de datos de la aplicación. Evita usar cuentas sensibles o compartir ese archivo.
 
-> **Privacidad.** La versión actual guarda el token y un historial de hasta cinco tokens en texto plano en `config.json`, dentro de la carpeta de datos de la aplicación. Evita conectar cuentas sensibles o compartir ese archivo.
+**Para recibir solo avisos**, deja Auto-Pilot desactivado. La automatización opcional puede ejecutar pruebas, crear commits y enviar cambios a ramas remotas.
 
-> **Automatización opcional.** Mantén Auto-Pilot desactivado si solo quieres recibir avisos. Puede ejecutar pruebas, crear commits y enviar cambios a ramas remotas.
+<details>
+<summary>English overview</summary>
 
----
+A Windows desktop pet that checks GitHub every three minutes. It compares the commit you reviewed with the current head and looks for later activity on the thread. It also tracks incoming review requests, feedback on your own PRs and teammates you choose to follow.
 
-## English
+Run `node tests/qa_test_watched_teammates.js` to try the tracking logic with simulated responses. The app stores tokens in plain text in its local `config.json`, including a history of up to five tokens. Avoid sensitive accounts. Leave Auto-Pilot off for monitoring only, as it can run tests, commit and push changes.
 
-GitHub Pet Widget is a Windows desktop companion that checks GitHub every three minutes. It highlights incoming review requests, changes since your last review, feedback on your own pull requests and work from teammates you follow.
-
-Run the Node.js test above to explore the classification logic with simulated GitHub responses. It works without a GitHub account. To launch the interface, run `npm ci` followed by `npm start` from the repository root.
-
-The current version stores up to five tokens in plain text in the application's local `config.json`. Avoid using sensitive accounts or sharing that file. Leave Auto-Pilot off for monitoring only. It can run tests, create commits and push changes to remote branches.
+</details>
